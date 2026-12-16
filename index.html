@@ -1,0 +1,431 @@
+(-50%);padding:8px 14px;background:#101a15ed;
+  border:2px solid #536b4c;font-size:11px;opacity:0;transition:opacity .25s;white-space:nowrap;pointer-events:none}
+#minimap{position:absolute;right:18px;bottom:105px;width:145px;height:145px;border:2px solid #60744f;
+  background:#132019;image-rendering:pixelated}
+#prompt{position:absolute;bottom:100px;left:50%;transform:translateX(-50%);background:#101a15ed;
+  border:1px solid #667d55;padding:7px 12px;font-size:10px;display:none}
+#damageFlash{position:absolute;inset:0;background:radial-gradient(circle,transparent 40%,#ff3b2f 130%);
+  opacity:0;pointer-events:none;transition:opacity .15s}
+#touch{position:absolute;inset:0;pointer-events:none;display:none}
+#joyBase{position:absolute;left:28px;bottom:130px;width:120px;height:120px;border-radius:50%;
+  background:rgba(16,26,21,.7);border:2px solid #3e5542;pointer-events:auto}
+#joyKnob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;
+  background:rgba(168,240,120,.5);border:2px solid #a8f078;pointer-events:none;transition:transform .05s}
+#fireBtn{position:absolute;right:28px;bottom:130px;width:96px;height:96px;border-radius:50%;pointer-events:auto;
+  background:rgba(244,119,105,.35);border:2px solid #f47769;font-size:28px;color:#ffd7cf}
+#reloadBtn{position:absolute;right:130px;bottom:150px;width:56px;height:56px;border-radius:50%;pointer-events:auto;
+  background:rgba(244,198,107,.3);border:2px solid #f4c66b;font-size:22px}
+#pickBtn{position:absolute;right:130px;bottom:80px;width:56px;height:56px;border-radius:50%;pointer-events:auto;
+  background:rgba(168,240,120,.3);border:2px solid #a8f078;font-size:16px}
+#overlay{position:fixed;inset:0;z-index:5;background:radial-gradient(ellipse at 50% 25%,#314a35dd,#0a100df5 75%);
+  display:grid;place-items:center;padding:18px;overflow:auto}
+.screen{width:min(920px,96vw);max-height:94vh;overflow:auto;background:#17241c;border:3px solid #627a50;
+  box-shadow:8px 8px #070c09,inset 0 0 0 3px #26392a;padding:clamp(18px,3vw,32px);border-radius:2px}
+.screen.narrow{width:min(560px,96vw)}
+.brandline{font:10px Arial;letter-spacing:5px;color:var(--mint);direction:ltr;text-align:center}
+h1{font:900 clamp(46px,9vw,82px)/.95 Arial;letter-spacing:2px;text-align:center;margin:12px 0 5px;
+  color:#f2f0d8;text-shadow:5px 5px #526e3e}
+h1 span{color:var(--mint)}
+.subtitle{text-align:center;color:#b2c1aa;font-size:12px;line-height:2;margin:12px auto 22px;max-width:580px}
+.menurow{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:14px 0}
+.primary{background:var(--mint);color:#152015;border:2px solid #d3ff9d;box-shadow:4px 4px #526b3b;font-weight:900;padding:12px 23px}
+.primary:hover{background:#c2ff92;color:#101810}
+.secondary{background:#27382b;border:2px solid #526b4b}
+.tabs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:16px 0}
+.tabs button.active{background:var(--mint);color:#142014;border-color:#d4ff9c}
+.sectiontitle{font-size:18px;margin:5px 0 4px}
+.muted{color:var(--muted);font-size:11px;line-height:1.9}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:15px 0}
+.item{background:#202f25;border:2px solid #435b45;padding:13px;text-align:center;min-width:0;transition:.15s}
+.item.selected{border-color:var(--mint);box-shadow:inset 0 0 0 1px var(--mint)}
+.swatch{width:54px;height:54px;margin:2px auto 9px;border:3px solid #111b13;box-shadow:4px 4px #101710;image-rendering:pixelated}
+.item b{display:block;font-size:12px}
+.item small{display:block;color:#aebda6;font-size:10px;margin:5px 0 10px}
+.item button{width:100%;font-size:10px;padding:7px}
+.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:15px 0}
+.statcard{background:#202f25;border:1px solid #465b45;padding:12px;text-align:center}
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#101914">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="LAST CIRCLE — Pixel-art solo battle royale campaign. 6 stages, bosses, and survival.">
+<title>LAST CIRCLE — Pixel Royale</title>
+<style>
+:root{
+  --bg:#101914;--panel:#18251e;--panel2:#202f26;--line:#3a5142;
+  --mint:#a8f078;--gold:#f4c66b;--red:#f47769;--muted:#9eaf9d;--text:#f1f4df;
+  --cyan:#75c8ee;--purple:#bd91df;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);
+  font-family:Vazirmatn,"Segoe UI",Tahoma,system-ui,sans-serif;user-select:none;touch-action:none}
+button{font:700 12px Vazirmatn,Tahoma,sans-serif;cursor:pointer;color:var(--text);background:#293b30;
+  border:1px solid #4c6652;padding:10px 15px;transition:.15s;border-radius:2px}
+button:hover{background:#354d3a;border-color:var(--mint);transform:translateY(-1px)}
+button:active{transform:translateY(0)}
+button:disabled{opacity:.4;cursor:not-allowed;transform:none}
+#game{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:2}
+.topbar{position:absolute;top:14px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.logo{direction:ltr;background:#101a15ef;border:2px solid #536b4c;padding:8px 13px;box-shadow:4px 4px #080e0b}
+.logo b{font:900 17px Arial;letter-spacing:2px;color:var(--mint)}
+.logo small{display:block;font:9px Arial;letter-spacing:3px;color:#b2c0a3;margin-top:3px}
+.hudstats{display:flex;gap:7px}
+.stat{background:#101a15ed;border:2px solid #3e5542;min-width:82px;padding:6px 10px;text-align:center;box-shadow:3px 3px #080e0b}
+.stat small{display:block;font-size:9px;color:var(--muted)}
+.stat b{font:800 18px Arial;color:#f4f5df}
+.actions{display:flex;gap:6px;pointer-events:auto}
+.actions button{padding:7px 10px}
+.bottomhud{position:absolute;bottom:15px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:end;gap:10px}
+.hudbox{background:#101a15ed;border:2px solid #3e5542;padding:9px 12px;min-width:220px;box-shadow:4px 4px #080e0b}
+.meterline{display:flex;justify-content:space-between;font-size:10px;margin-bottom:5px;color:#c4cfb7}
+.meter{height:9px;background:#354239;border:1px solid #52634d;margin-bottom:8px;overflow:hidden}
+.meter i{display:block;height:100%;width:100%;transition:width .15s;background:repeating-linear-gradient(90deg,#9ee66b 0 8px,#7ac34e 8px 10px)}
+#armorBar{background:repeating-linear-gradient(90deg,#75c8ee 0 8px,#4c9bc3 8px 10px)}
+.weaponbox{min-width:160px;direction:ltr;text-align:left}
+.weaponbox strong{font:900 24px Arial;color:var(--gold)}
+.weaponbox small{display:block;font:10px Arial;color:#b2c0a3;margin-top:3px}
+#stageHud{position:absolute;top:76px;left:50%;transform:translateX(-50%);background:#101a15ed;
+  border:2px solid #60744f;padding:6px 14px;font:900 12px Arial;letter-spacing:2px;color:var(--mint);white-space:nowrap}
+#bossHud{position:absolute;top:112px;left:50%;transform:translateX(-50%);width:min(360px,65vw);display:none;
+  background:#101a15ed;border:2px solid #8d5549;padding:6px 9px;text-align:center}
+#bossHud b{display:block;font:900 11px Arial;letter-spacing:2px;color:#ff9b80;margin-bottom:5px}
+#bossBar{height:8px;background:#402a29}
+#bossBar i{display:block;height:100%;width:100%;transition:width .15s;background:linear-gradient(90deg,#ef675a,#ffb16b)}
+.statcard b{display:block;color:var(--gold);font:900 22px Arial}
+.statcard small{font-size:10px;color:var(--muted)}
+.mission{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#202f25;
+  border:1px solid #465b45;padding:10px 12px;margin:8px 0;font-size:11px}
+.mission span{color:var(--muted);font-size:10px}
+.howto{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:15px 0}
+.key{background:#202f25;border:1px solid #465b45;padding:9px;text-align:center;font-size:10px}
+.key b{display:block;color:var(--mint);font:900 13px Arial;margin-bottom:4px}
+.footer{text-align:center;color:#71826e;font-size:9px;margin-top:18px;letter-spacing:1px}
+.stagebadge{display:inline-block;background:#2a3d2d;border:1px solid #5a7355;padding:3px 8px;
+  font-size:9px;color:var(--mint);margin:2px;letter-spacing:1px}
+@media(max-width:700px){
+  .topbar{top:6px;left:6px;right:6px}
+  .logo{padding:5px 7px}.logo b{font-size:12px}.logo small{font-size:7px}
+  .stat{min-width:48px;padding:4px}.stat b{font-size:13px}.stat small{font-size:8px}
+  .actions button{padding:5px 7px;font-size:10px}
+  .bottomhud{left:6px;right:6px;bottom:6px;display:none}
+  .hudbox{min-width:0;flex:1;padding:6px 8px}
+  .weaponbox{flex:0 0 115px}.weaponbox strong{font-size:19px}
+  #minimap{width:90px;height:90px;right:7px;bottom:95px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .howto{grid-template-columns:repeat(2,1fr)}
+  #stageHud{top:60px;font-size:10px;padding:4px 10px}
+  #bossHud{top:92px}
+}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud">
+ <div class="topbar">
+  <div class="logo"><b>LAST CIRCLE</b><small>PIXEL ROYALE / S01</small></div>
+  <div class="hudstats">
+   <div class="stat"><small>ALIVE</small><b id="alive">1</b></div>
+   <div class="stat"><small>KILLS</small><b id="kills">0</b></div>
+   <div class="stat"><small>ZONE</small><b id="zone">100%</b></div>
+  </div>
+  <div class="actions"><button id="soundBtn" title="Sound">♫</button><button id="pauseBtn" title="Pause">Ⅱ</button></div>
+ </div>
+ <div class="bottomhud">
+  <div class="hudbox">
+   <div class="meterline"><span>سلامتی</span><b id="hpText">100 / 100</b></div><div class="meter"><i id="hpBar"></i></div>
+   <div class="meterline"><span>زره</span><b id="armorText">50</b></div><div class="meter" style="margin:0"><i id="armorBar" style="width:50%"></i></div>
+  </div>
+  <div class="hudbox weaponbox"><strong id="ammo">30 / 120</strong><small id="weapon">RIFLE · R TO RELOAD</small></div>
+ </div>
+ <div id="stageHud">STAGE 01 / 06</div>
+ <div id="bossHud"><b id="bossName">BOSS</b><div id="bossBar"><i id="bossHpBar"></i></div></div>
+ <canvas id="minimap" width="290" height="290"></canvas>
+ <div id="toast"></div>
+ <div id="prompt">E · برداشتن آیتم</div>
+ <div id="damageFlash"></div>
+ <div id="touch">
+  <div id="joyBase"><div id="joyKnob"></div></div>
+  <button id="fireBtn">🔥</button>
+  <button id="reloadBtn">⟳</button>
+  <button id="pickBtn">E</button>
+ </div>
+</div>
+<div id="overlay">
+ <section class="screen" id="mainScreen">
+  <div class="brandline">THE LAST ONE STANDING · CAMPAIGN MODE</div>
+  <h1>LAST <span>CIRCLE</span></h1>
+  <p class="subtitle">شش مرحله بقا؛ از کمینگاه‌های جنگلی تا میدان نبرد نهایی. دشمن‌ها قوی‌تر می‌شوند، باس‌ها الگوی حمله متفاوت دارند و فقط با شکست آخرین فرمانده، قهرمان این فصل می‌شوی.</p>
+  <div class="statgrid">
+   <div class="statcard"><b id="wallet">0</b><small>سکه‌های تو</small></div>
+   <div class="statcard"><b id="best">0</b><small>بهترین حذف</small></div>
+   <div class="statcard"><b id="matches">0</b><small>تعداد مسابقه</small></div>
+  </div>
+  <div class="menurow"><button class="primary" id="playBtn">شروع مسابقه</button><button class="secondary" id="shopBtn">فروشگاه</button><button class="secondary" id="missionBtn">ماموریت‌ها</button><button class="secondary" id="profileBtn">پروفایل</button><button class="secondary" id="settingsBtn">تنظیمات</button></div>
+<div class="howto">
+   <div class="key"><b>W A S D</b>حرکت</div><div class="key"><b>MOUSE</b>نشانه‌گیری</div><div class="key"><b>LEFT CLICK</b>شلیک</div><div class="key"><b>R</b>خشاب‌گذاری</div><div class="key"><b>1 / 2 / 3</b>تعویض سلاح</div><div class="key"><b>E</b>برداشتن آیتم</div>
+  </div>
+  <div class="footer">6-STAGE CAMPAIGN · BOSS FIGHTS · PIXEL ROYALE · BUILD 2.0</div>
+ </section>
+ <section class="screen" id="shopScreen">
+  <div class="brandline">OUTFITTER / COSMETICS</div><h2 class="sectiontitle">فروشگاه اسکین</h2><p class="muted">اسکین‌ها فقط ظاهر شخصیت را تغییر می‌دهند و مزیت رقابتی ایجاد نمی‌کنند.</p>
+  <p class="muted">موجودی: <b id="shopWallet" style="color:var(--gold)">0</b> سکه</p>
+  <div class="grid" id="skinGrid"></div>
+  <div class="menurow"><button class="secondary" data-home>بازگشت</button></div>
+ </section>
+ <section class="screen" id="missionScreen">
+  <div class="brandline">DAILY OBJECTIVES</div><h2 class="sectiontitle">ماموریت‌ها</h2><p class="muted">ماموریت‌ها با بازی کردن تکمیل می‌شوند و سکه رایگان می‌دهند.</p>
+  <div id="missionList"></div><div class="menurow"><button class="secondary" data-home>بازگشت</button></div>
+ </section>
+ <section class="screen" id="profileScreen">
+  <div class="brandline">PLAYER RECORD</div><h2 class="sectiontitle">پروفایل بازیکن</h2><div class="statgrid" id="profileStats"></div><p class="muted">اطلاعات این نسخه روی همین مرورگر ذخیره می‌شود. پاک کردن داده‌های مرورگر ممکن است پیشرفت را حذف کند.</p><div class="menurow"><button class="secondary" data-home>بازگشت</button></div>
+ </section>
+ <section class="screen" id="settingsScreen">
+  <div class="brandline">GAME SETTINGS</div><h2 class="sectiontitle">تنظیمات</h2>
+  <div class="mission"><div>صدای بازی<br><span>افکت‌های ساده محیطی</span></div><button id="settingsSound">روشن</button></div>
+  <div class="mission"><div>کیفیت تصویر<br><span>مقیاس رندر پیکسلی</span></div><button id="qualityBtn">متعادل</button></div>
+  <div class="mission"><div>لرزش دوربین<br><span>افکت ضربه</span></div><button id="shakeBtn">روشن</button></div>
+  <div class="menurow"><button class="secondary" data-home>بازگشت</button></div>
+ </section>
+ <section class="screen narrow" id="pauseScreen">
+  <div class="brandline">GAME PAUSED</div><h2 class="sectiontitle" style="text-align:center;margin:15px">بازی متوقف شد</h2><p class="subtitle">میدان منتظر بازگشت توست.</p>
+  <div class="menurow"><button class="primary" id="resumeBtn">ادامه بازی</button><button class="secondary" id="restartBtn">شروع مجدد</button><button class="secondary" id="quitBtn">خروج به منو</button></div>
+ </section>
+ <section class="screen narrow" id="endScreen">
+  <div class="brandline" id="endBrand">CAMPAIGN PROGRESS</div><h2 id="endTitle" style="text-align:center;font:900 38px Arial;color:var(--mint)">VICTORY</h2><p id="endDesc" class="subtitle"></p><div class="statgrid" id="endStats"></div>
+  <p class="subtitle" id="earned"></p><div class="menurow"><button class="primary" id="againBtn">مرحله بعدی</button><button class="secondary" id="endHomeBtn">منوی اصلی</button></div>
+ </section>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const canvas=$('game'),ctx=canvas.getContext('2d');
+const mini=$('minimap'),mc=mini.getContext('2d');
+
+// ─── Offscreen render target for real quality scaling ───
+const off=document.createElement('canvas'),octx=off.getContext('2d');
+octx.imageSmoothingEnabled=false;ctx.imageSmoothingEnabled=false;
+
+const WORLD=2200,TAU=Math.PI*2;
+const rand=(a,b)=>a+Math.random()*(b-a);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const ang=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x);
+const lerp=(a,b,t)=>a+(b-a)*t;
+
+let W=innerWidth,H=innerHeight,dpr=1;
+let gameState='menu',raf=0,last=0,elapsed=0,kills=0,stageKills=0;
+let cam={x:0,y:0},player=null,bots=[],shots=[],loot=[],trees=[],rocks=[],houses=[],particles=[],pickups=[];
+let zone=null,toastTimer=0,fireTimer=0,reloadTimer=0,quality=1,stage=1,shake=0,roundOver=false;
+const MAX_STAGE=6;
+let sound=true,audio=null,musicGain=null,audioReady=false;
+const input={keys:{},mouse:{x:W/2,y:H/2,down:false}};
+const isTouch=matchMedia('(pointer: coarse)').matches;
+
+// ═══════════════════ RESIZE ═══════════════════
+function resize(){
+  W=innerWidth;H=innerHeight;
+  dpr=Math.min(devicePixelRatio||1,2);
+  canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  applyQuality(quality);
+}
+function applyQuality(q){
+  quality=q;
+  off.width=Math.max(1,Math.round(W*quality));
+  off.height=Math.max(1,Math.round(H*quality));
+  octx.imageSmoothingEnabled=false;
+}
+addEventListener('resize',resize);
+
+// ═══════════════════ DATA ═══════════════════
+const skins=[
+  {id:'scout',name:'Forest Scout',color:'#9bd46b',price:0},
+  {id:'ember',name:'Ember Raider',color:'#ed795e',price:180},
+  {id:'frost',name:'Frost Unit',color:'#78cce5',price:260},
+  {id:'royal',name:'Royal Ops',color:'#bd91df',price:400},
+  {id:'gold',name:'Golden Survivor',color:'#e9c45d',price:650}
+];
+
+const STAGES={
+  1:{name:'FOREST OUTSKIRTS',bots:6, botHp:100,botDmg:11,botArmor:6, zoneShrink:28,boss:null,mod:null},
+  2:{name:'THE BRUTE',        bots:8, botHp:140,botDmg:14,botArmor:12,zoneShrink:24,boss:'THE BRUTE',mod:null},
+  3:{name:'AMMO CRISIS',      bots:10,botHp:160,botDmg:15,botArmor:16,zoneShrink:22,boss:null,mod:{ammoDrop:.35,label:'مهمات کم'}},
+  4:{name:'IRON WARDEN',      bots:12,botHp:190,botDmg:17,botArmor:20,zoneShrink:20,boss:'IRON WARDEN',mod:null},
+  5:{name:'NIGHTFALL',        bots:14,botHp:220,botDmg:19,botArmor:24,zoneShrink:18,boss:null,mod:{dark:true,label:'شب تاریک'}},
+  6:{name:'THE LAST KING',    bots:16,botHp:260,botDmg:22,botArmor:28,zoneShrink:16,boss:'THE LAST KING',mod:null}
+};
+
+const defaults={
+  coins:250,best:0,matches:0,wins:0,totalKills:0,maxStage:1,
+  skin:'scout',owned:['scout'],sound:true,quality:1,shake:true,
+  missions:{kills:0,matches:0,wins:0},claimed:{}
+};
+const PROFILE_VERSION=4,PROFILE_KEY='lc_profile';
+
+function cloneSafe(o){
+  if(typeof structuredClone==='function')return structuredClone(o);
+  return JSON.parse(JSON.stringify(o));
+}
+function load(){
+  try{
+    const raw=JSON.parse(localStorage.getItem(PROFILE_KEY)||'{}');
+    if(raw.__v===PROFILE_VERSION)return{...defaults,...raw};
+    // migrate from v3
+    const old=JSON.parse(localStorage.getItem('lc_profile_v3')||'{}');
+    const merged={...defaults,...old,__v:PROFILE_VERSION};
+    try{localStorage.setItem(PROFILE_KEY,JSON.stringify(merged));}catch(e){}
+    return merged;
+  }catch(e){return cloneSafe(defaults);}
+}
+let profile=load();
+sound=profile.sound;quality=profile.quality;
+function save(){
+  profile.__v=PROFILE_VERSION;
+  try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));}catch(e){}
+}
+
+// ═══════════════════ AUDIO ═══════════════════
+function initAudio(){
+  if(audioReady)return;
+  try{
+    audio=new(window.AudioContext||window.webkitAudioContext)();
+    musicGain=audio.createGain();
+    musicGain.gain.value=0.25;
+    musicGain.connect(audio.destination);
+    audioReady=true;
+  }catch(e){}
+}
+function beep(f=340,d=.06,type='square',v=.018){
+  if(!sound||!audioReady)return;
+  try{
+    const o=audio.createOscillator(),g=audio.createGain();
+    o.type=type;o.frequency.value=f;
+    g.gain.setValueAtTime(v,audio.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);
+    o.connect(g);g.connect(audio.destination);
+    o.start();o.stop(audio.currentTime+d);
+  }catch(e){}
+}
+function noise(d=.08,v=.02){
+  if(!sound||!audioReady)return;
+  try{
+    const buf=audio.createBuffer(1,audio.sampleRate*d,audio.sampleRate);
+const data=buf.getChannelData(0);
+    for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/data.length,2);
+    const src=audio.createBufferSource();src.buffer=buf;
+    const g=audio.createGain();g.gain.value=v;
+    src.connect(g);g.connect(audio.destination);src.start();
+  }catch(e){}
+}
+// Simple looping ambient pad using oscillators
+let ambientNodes=null;
+function startAmbient(){
+  if(!sound!audioReadyambientNodes)return;
+  try{
+    const o1=audio.createOscillator(),o2=audio.createOscillator();
+    const g=audio.createGain();g.gain.value=0.03;
+    o1.type='sine';o2.type='sine';
+    o1.frequency.value=55;o2.frequency.value=82.4;
+    o1.connect(g);o2.connect(g);g.connect(musicGain);
+    o1.start();o2.start();
+    ambientNodes={o1,o2,g};
+  }catch(e){}
+}
+function stopAmbient(){
+  if(ambientNodes){
+    try{ambientNodes.o1.stop();ambientNodes.o2.stop();}catch(e){}
+    ambientNodes=null;
+  }
+}
+
+// ═══════════════════ SPATIAL HASH ═══════════════════
+class SpatialHash{
+  constructor(cell=64){this.cell=cell;this.map=new Map();}
+  _k(cx,cy){return(cx*73856093)^(cy*19349663);}
+  clear(){this.map.clear();}
+  insert(o){
+    const x0=Math.floor((o.x-o.r)/this.cell),x1=Math.floor((o.x+o.r)/this.cell);
+    const y0=Math.floor((o.y-o.r)/this.cell),y1=Math.floor((o.y+o.r)/this.cell);
+    for(let cx=x0;cx<=x1;cx++)for(let cy=y0;cy<=y1;cy++){
+      const k=this._k(cx,cy);let arr=this.map.get(k);
+      if(!arr)this.map.set(k,arr=[]);
+      arr.push(o);
+    }
+  }
+  query(x,y,r){
+    const out=[];
+    const x0=Math.floor((x-r)/this.cell),x1=Math.floor((x+r)/this.cell);
+    const y0=Math.floor((y-r)/this.cell),y1=Math.floor((y+r)/this.cell);
+    for(let cx=x0;cx<=x1;cx++)for(let cy=y0;cy<=y1;cy++){
+      const arr=this.map.get(this._k(cx,cy));
+      if(arr)for(const o of arr)out.push(o);
+    }
+    return out;
+  }
+}
+const grid=new SpatialHash(64);
+function rebuildGrid(){
+  grid.clear();
+  for(const o of trees)grid.insert(o);
+  for(const o of rocks)grid.insert(o);
+  for(const h of houses){
+    grid.insert({x:h.x+h.w/2,y:h.y+h.h/2,r:Math.max(h.w,h.h)*0.72,house:h});
+  }
+}
+
+// ═══════════════════ WORLD ═══════════════════
+function makeWorld(){
+  trees=[];rocks=[];houses=[];loot=[];particles=[];pickups=[];
+  for(let i=0;i<145;i++){
+    const x=rand(35,WORLD-35),y=rand(35,WORLD-35),r=rand(12,24);
+    if(Math.hypot(x-WORLD/2,y-WORLD/2)<150)continue;
+    (Math.random()<.8?trees:rocks).push({x,y,r});
+  }
+  for(let i=0;i<8;i++){
+    houses.push({x:rand(140,WORLD-300),y:rand(140,WORLD-250),w:rand(90,155),h:rand(75,125)});
+  }
+  for(let i=0;i<45;i++){
+    const x=rand(50,WORLD-50),y=rand(50,WORLD-50);
+    loot.push({x,y,type:['med','armor','ammo','smg','shotgun'][Math.floor(rand(0,5))],taken:false});
+  }
+  rebuildGrid();
+}
+function blocked(x,y,r){
+  for(const o of grid.query(x,y,r+50)){
+    if(o.house){
+      const h=o.house;
+      if(x>h.x-r&&x<h.x+h.w+r&&y>h.y-r&&y<h.y+h.h+r)return true;
+    }else if(Math.hypot(x-o.x,y-o.y)<r+o.r*.7)return true;
+  }
+  return false;
+}
+
+// ═══════════════════ GUNS ═══════════════════
+let guns=[],gun=0;
+function resetGuns(){
+  guns=[
+    {name:'RIFLE',mag:30,ammo:30,reserve:120,damage:22,rate:.11,speed:760,spread:.035,unlocked:true},
+    {name:'SMG',  mag:38,ammo:0, reserve:0,  damage:13,rate:.075,speed:700,spread:.075,unlocked:false},
+    {name:'SHOTGUN',mag:6,ammo:0,reserve:0,damage:10,rate:.62,speed:570,spread:.34,pellets:6,unlocked:false}
+  ];
+  gun=0;
+}
+
+// ═══════════════════ ENTITIES ═══════════════════
+function makeBoss(n,x,y){
+  const cfg=STAGES[n];
+  const hp=n===2?520:n===4?900:1450;
+  return{
+    x,y,r:n===6?25:n===4?22:19,hp,maxHp:hp,armor:cfg.botArmor*2,
+    speed:n===2?105:n===4?122:140,alive:true,angle:0,think:.1,shoot:1.1,
+    wander:0,target:null,
+    color:n===6?'#e9b85c':n===4?'#9b9fa6':'#c86b58',
+    flash:0,damage:17+n*2,boss:true,bossName:cfg.boss,
+    burst:0,chargeCd:3.8,charging:0,chargeVX:0,chargeVY:0,warning:0
+  };
+}
